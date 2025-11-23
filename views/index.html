@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ .title }}</title>
+    <style>
+      .form {
+        width: 1000px;
+        margin: 20px auto;
+        border: 1px solid #ddd;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 10px;
+      }
+      .input {
+        border: 1px solid #333;
+        padding: 5px;
+      }
+      .submit {
+        width: fit-content;
+      }
+    </style>
+  </head>
+  <body>
+    <form action="" method="POST" enctype="multipart/form-data" class="form">
+      <input type="file" name="file" class="input" />
+      <button type="submit" class="submit">Upload!</button>
+    </form>
+
+    <div class="form">
+      <input type="file" name="file" class="input" id="file" />
+      <button type="submit" class="submit" id="submit">Upload Pre!</button>
+      <a id="value" href="#">Link file</a>
+    </div>
+  </body>
+
+  <script>
+    const submitBtn = document.getElementById("submit");
+    const fileInput = document.getElementById("file");
+    const value = document.getElementById("value");
+    const upload = async () => {
+      file = fileInput.files[0];
+      if (!file) return;
+      const res = await fetch("/generate-presign-url/" + file.name);
+      const data = await res.json();
+      await fetch(data.signed_url, {
+        method: data.method,
+        body: file,
+      });
+      value.setAttribute("href", data.public_url);
+      value.innerText = "Uploaded!";
+    };
+    submitBtn.addEventListener("click", upload);
+  </script>
+</html>
